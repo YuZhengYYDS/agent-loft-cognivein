@@ -1,0 +1,692 @@
+{
+  "schemaVersion": 1,
+  "id": "sb_cognivein_starter_01",
+  "title": "智脉 CogniVein 多 Bot 协作引擎架构设计",
+  "goal": "在不污染主线上下文的前提下，建立像 Git 分支一样清晰的人机协作闭环：主线沉淀大方案与里程碑，横向分叉派给专长 Bot 带前情提要独立深聊，拍板锁死后一键合回主线并归档沉淀。",
+  "status": "active",
+  "mainTarget": {
+    "botName": "neon4",
+    "chatTitle": "主线架构总指挥"
+  },
+  "tags": ["架构设计", "人机协作", "本地优先", "v0.3"],
+  "mainNodes": [
+    {
+      "id": "n_goal_01",
+      "kind": "goal",
+      "title": "主线目标：构建零噪声 Git 式人机协作沙盘",
+      "summary": "将 15 轮细节探讨从主聊天窗口剥离到横向分支，让主线仅保留顶层目标、关键里程碑与压缩后的拍板结论。",
+      "createdAt": 1766892000000,
+      "updatedAt": 1766892000000,
+      "refs": ["docs/CONTRACT.md#1"]
+    },
+    {
+      "id": "n_mile_02",
+      "kind": "milestone",
+      "title": "里程碑一：冻结文档 Schema 与 Worker RPC 协议",
+      "summary": "确立 .cognivein.json 单一数据契约与标准化 RPC 接口，实现编辑器、侧边栏面板与后台 Worker 解耦协作。",
+      "createdAt": 1766893800000,
+      "updatedAt": 1766893800000,
+      "refs": ["docs/CONTRACT.md#3", "src/protocol.ts"]
+    },
+    {
+      "id": "n_merge_03",
+      "kind": "merge",
+      "title": "⤢ 合入：ID 级 3-Way 并发合并与防回环协议",
+      "summary": "已由 Sol6.2 深聊拍板并合回主线（印章 #46780030）：按实体 ID 执行 3-Way 合并，replies/workLog/artifacts 取并集，decision 优先保留锁定状态，彻底杜绝并发写冲突与回环。",
+      "mergedFromBranchId": "b_sync_01",
+      "createdAt": 1766895600000,
+      "updatedAt": 1766895600000,
+      "refs": ["editor/sync.ts", "editor/sync.test.ts"]
+    },
+    {
+      "id": "n_mile_04",
+      "kind": "milestone",
+      "title": "里程碑二：可视化分支执行实录与归档 Vault 验收",
+      "summary": "完成分支执行清单、产出物证据链、完整多轮对话抽屉及 Markdown 决策报告归档规范，进入全链路集成验收阶段。",
+      "createdAt": 1766897400000,
+      "updatedAt": 1766897400000,
+      "refs": ["editor/canvas.ts", "editor/main.ts", "panel/views.ts"]
+    }
+  ],
+  "branches": [
+    {
+      "id": "b_sync_01",
+      "parentMainNodeId": "n_mile_02",
+      "mergedMainNodeId": "n_merge_03",
+      "title": "3-Way 并发合并与防回环同步协议",
+      "question": "当侧边栏面板、后台 Worker 与宽屏编辑器同时改写同一份 .cognivein.json 时，如何保证零数据覆盖且不触发写回死循环？",
+      "assigneeBot": "Sol6.2",
+      "laneColor": "teal",
+      "status": "merged",
+      "contextBrief": "# 【智脉分叉任务】3-Way 并发合并与防回环同步协议\n\n## 主线目标（Main Goal）\n- **脉络主题**：智脉 CogniVein 多 Bot 协作引擎架构设计\n- **核心目标**：在不污染主线上下文的前提下，建立像 Git 分支一样清晰的人机协作闭环：主线沉淀大方案与里程碑，横向分叉派给专长 Bot 带前情提要独立深聊，拍板锁死后一键合回主线并归档沉淀。\n\n## 前情提要（Mainline Timeline up to Fork Point）\n1. **[主线目标] 主线目标：构建零噪声 Git 式人机协作沙盘**：将 15 轮细节探讨从主聊天窗口剥离到横向分支，让主线仅保留顶层目标、关键里程碑与压缩后的拍板结论。\n2. **[里程碑] 里程碑一：冻结文档 Schema 与 Worker RPC 协议**：确立 .cognivein.json 单一数据契约与标准化 RPC 接口，实现编辑器、侧边栏面板与后台 Worker 解耦协作。\n\n## 已拍板锁定的前置结论（Locked Decisions）\n- 暂无已拍板的前置结论。\n\n## 本分叉需深聊的具体问题（Branch Question）\n当侧边栏面板、后台 Worker 与宽屏编辑器同时改写同一份 .cognivein.json 时，如何保证零数据覆盖且不触发写回死循环？\n\n## 协作约定\n请将本次独立深聊严格聚焦于本分叉议题，避免发散污染主线上下文；讨论收敛后，请给出：**拍板结论**、**关键约束清单**与**已排除方案及理由**，便于在智脉中拍板锁死并一键合回主线。",
+      "dispatch": {
+        "mode": "handoff",
+        "messageId": "msg_starter_sync_01",
+        "chatId": "chat_sol_sync_01",
+        "chatTitle": "分支深聊：3-Way 同步协议",
+        "dispatchedAt": 1766893980000,
+        "lastSyncedAt": 1766895300000
+      },
+      "workLog": [
+        {
+          "id": "w_sync_01",
+          "kind": "research",
+          "status": "done",
+          "title": "梳理 3 端并发写入竞态矩阵（编辑器 / 侧边栏 / Worker）",
+          "detail": "逐项对比整文件覆盖、数组下标 diff 与实体 ID 3-Way 合并在并发新增分支与同步回复时的丢数风险。",
+          "evidence": "docs/CONTRACT.md#3",
+          "actor": "Sol6.2",
+          "timestamp": 1766894220000
+        },
+        {
+          "id": "w_sync_02",
+          "kind": "code",
+          "status": "done",
+          "title": "实现 mergeDocuments ID 级 3-Way 合并与防回环队列",
+          "detail": "按 id 增量合并 mainNodes/branches，replies/workLog/artifacts 按 id 取并集，onReplace 抑制二次写回。",
+          "evidence": "editor/sync.ts + src/graph.ts",
+          "actor": "Sol6.2",
+          "timestamp": 1766894880000
+        },
+        {
+          "id": "w_sync_03",
+          "kind": "test",
+          "status": "done",
+          "title": "验证冲突重试（conflictNext）与损坏 JSON 容错恢复",
+          "detail": "覆盖外部替换零回环、并发锁死保留印章与半截 JSON 安全兜底，全部通过无回归。",
+          "evidence": "editor/sync.test.ts · 8/8 passed",
+          "actor": "Sol6.2",
+          "timestamp": 1766895360000
+        },
+        {
+          "id": "w_sync_04",
+          "kind": "decision",
+          "status": "done",
+          "title": "拍板锁死并合入主线节点 #46780030",
+          "detail": "将 15 轮并发同步细节压缩为 3 条硬约束合入主线，完整讨论保留在本分支实录中。",
+          "evidence": "seal #46780030 → n_merge_03",
+          "actor": "架构师",
+          "timestamp": 1766895600000
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "a_sync_01",
+          "label": "3-Way 并发合并同步引擎",
+          "kind": "file",
+          "ref": "editor/sync.ts",
+          "note": "单飞防抖写入 + onReplace 防回环"
+        },
+        {
+          "id": "a_sync_02",
+          "label": "并发合并与容错测试套件",
+          "kind": "test",
+          "ref": "editor/sync.test.ts",
+          "note": "覆盖 conflictNext / readOnly / malformed JSON"
+        },
+        {
+          "id": "a_sync_03",
+          "label": "Worker 图状态机与合并逻辑",
+          "kind": "file",
+          "ref": "src/graph.ts",
+          "note": "保护已锁死决策与归档只读不变性"
+        }
+      ],
+      "replies": [
+        {
+          "id": "r_sync_01",
+          "author": "架构师",
+          "role": "owner",
+          "content": "侧边栏点击「同步回复」的同时，我可能在全屏画布拖节点或改标题。怎么确保双方都不会把对方的改动覆盖掉？",
+          "capturedAt": 1766894040000,
+          "source": "manual"
+        },
+        {
+          "id": "r_sync_02",
+          "author": "Sol6.2",
+          "role": "bot",
+          "content": "建议严格以实体 id 为主键做 3-Way 合并：\n1. 先比对 outside/mine 相对 base 的增量，双方独立新增的主线节点与分支直接保留；\n2. 同 ID 冲突按 updatedAt 较新者裁决，但 `replies`、`workLog`、`artifacts` 必须按 id 取并集；\n3. 已拍板的 `decision` 锁死印章优先保留，绝不因旧标签页延迟写入被清空。",
+          "capturedAt": 1766894700000,
+          "source": "bot-cli"
+        },
+        {
+          "id": "r_sync_03",
+          "author": "架构师",
+          "role": "owner",
+          "content": "如果磁盘文件刚被外部工具写坏（空文件或半截 JSON），打开画布会不会直接白屏报错？另外 `onReplace` 会不会触发写回死循环？",
+          "capturedAt": 1766895060000,
+          "source": "manual"
+        },
+        {
+          "id": "r_sync_04",
+          "author": "Sol6.2",
+          "role": "bot",
+          "content": "已在 `decodeDocumentWithStatus` 加入容错恢复：遇到损坏 JSON 时仅在顶部提示并载入安全模板，不覆盖原文件。收到 `session.onReplace` 时同步刷新 `lastSerialized` 并仅重绘 UI，实测外部替换后 `host.edits.length === 0`，彻底杜绝回环。",
+          "capturedAt": 1766895240000,
+          "source": "bot-cli"
+        }
+      ],
+      "decision": {
+        "conclusion": "采用按实体 ID 键控的 3-Way 文档合并策略：主线节点与分支节点按 id 增量合并，冲突时按 updatedAt 裁决，replies 按 reply.id 取并集，decision 优先保留已锁死印章，并通过 session.onReplace 区分外部写入以杜绝写回回环。",
+        "constraints": [
+          "禁止按数组下标合并 mainNodes 或 branches，避免并发增删导致错位",
+          "所有编辑器写入统一经过 loft.document.session 防抖队列，单飞发送",
+          "外部写入触发 onReplace 时只更新视图状态，不反向调用 session.change"
+        ],
+        "rejectedOptions": [
+          "整份文档 Last-Write-Wins 覆盖：会直接丢弃侧边栏或 Worker 并行写入的回复与归档元数据",
+          "引入第三方 CRDT 同步库：违反零构建、零外部依赖与单文件轻量化约束"
+        ],
+        "lockedBy": "架构师",
+        "lockedAt": 1766895480000,
+        "sealHash": "46780030"
+      },
+      "gateReport": {
+        "version": "0.3",
+        "status": "pass",
+        "oxlintStatus": "pass",
+        "riskLevel": "low",
+        "reviewTrack": "oracle_direct",
+        "riskReasons": [],
+        "targetPath": ".",
+        "baseRef": "main",
+        "commitSha": "46780030",
+        "changedFilesCount": 3,
+        "durationMs": 249,
+        "checkedAt": 1766895420000,
+        "checks": [
+          {
+            "id": "oxlint",
+            "label": "Oxlint",
+            "status": "pass",
+            "durationMs": 42,
+            "summary": "0 error(s), 0 warning(s)",
+            "violationCount": 0
+          },
+          {
+            "id": "typecheck",
+            "label": "TypeScript",
+            "status": "pass",
+            "durationMs": 185,
+            "summary": "tsc --noEmit passed (0 errors)",
+            "violationCount": 0
+          },
+          {
+            "id": "anti_gaming",
+            "label": "Anti-Gaming",
+            "status": "pass",
+            "durationMs": 6,
+            "summary": "No test skips, weakened assertions, or new suppressions detected",
+            "violationCount": 0
+          },
+          {
+            "id": "comment_noise",
+            "label": "Comment Noise",
+            "status": "pass",
+            "durationMs": 4,
+            "summary": "No leftover debug markers or noisy AI narration",
+            "violationCount": 0
+          },
+          {
+            "id": "path_hygiene",
+            "label": "Path Hygiene",
+            "status": "pass",
+            "durationMs": 2,
+            "summary": "Zero hardcoded home paths, secrets, or forbidden artifacts",
+            "violationCount": 0
+          },
+          {
+            "id": "arch_boundaries",
+            "label": "Arch Boundaries",
+            "status": "pass",
+            "durationMs": 9,
+            "summary": "All isolated frame, offline safety, and pinned-base boundaries intact",
+            "violationCount": 0
+          },
+          {
+            "id": "oxfmt",
+            "label": "Oxfmt",
+            "status": "skip",
+            "durationMs": 1,
+            "summary": "Optional formatter skipped",
+            "violationCount": 0,
+            "skippedReason": "Optional check"
+          }
+        ],
+        "violations": [],
+        "totalViolations": 0
+      },
+      "strikeState": {
+        "count": 0,
+        "phase": "ok",
+        "lastUpdatedAt": 1766895420000,
+        "history": []
+      },
+      "createdAt": 1766893920000,
+      "updatedAt": 1766895600000
+    },
+    {
+      "id": "b_canvas_02",
+      "parentMainNodeId": "n_merge_03",
+      "title": "宽屏 SVG 贝塞尔布局与 6 色 Bot 泳道算法",
+      "question": "如何在零打包器与零外部库约束下，实现主线脊柱 + 6 色 Bot 泳道的零重叠确定性布局，并兼顾明暗主题的高级建筑制图质感？",
+      "assigneeBot": "Helium",
+      "laneColor": "indigo",
+      "status": "locked",
+      "contextBrief": "# 【智脉分叉任务】宽屏 SVG 贝塞尔布局与 6 色 Bot 泳道算法\n\n## 主线目标（Main Goal）\n- **脉络主题**：智脉 CogniVein 多 Bot 协作引擎架构设计\n- **核心目标**：在不污染主线上下文的前提下，建立像 Git 分支一样清晰的人机协作闭环：主线沉淀大方案与里程碑，横向分叉派给专长 Bot 带前情提要独立深聊，拍板锁死后一键合回主线并归档沉淀。\n\n## 前情提要（Mainline Timeline up to Fork Point）\n1. **[主线目标] 主线目标：构建零噪声 Git 式人机协作沙盘**：将 15 轮细节探讨从主聊天窗口剥离到横向分支，让主线仅保留顶层目标、关键里程碑与压缩后的拍板结论。\n2. **[里程碑] 里程碑一：冻结文档 Schema 与 Worker RPC 协议**：确立 .cognivein.json 单一数据契约与标准化 RPC 接口，实现编辑器、侧边栏面板与后台 Worker 解耦协作。\n3. **[合入节点] ⤢ 合入：ID 级 3-Way 并发合并与防回环协议**：已由 Sol6.2 深聊拍板并合回主线（印章 #46780030）：按实体 ID 执行 3-Way 合并，replies/workLog/artifacts 取并集，decision 优先保留锁定状态，彻底杜绝并发写冲突与回环。\n\n## 已拍板锁定的前置结论（Locked Decisions）\n- **3-Way 并发合并与防回环同步协议**（Sol6.2 · #46780030）：采用按实体 ID 键控的 3-Way 文档合并策略：主线节点与分支节点按 id 增量合并，冲突时按 updatedAt 裁决，replies 按 reply.id 取并集，decision 优先保留已锁死印章，并通过 session.onReplace 区分外部写入以杜绝写回回环。\n\n## 本分叉需深聊的具体问题（Branch Question）\n如何在零打包器与零外部库约束下，实现主线脊柱 + 6 色 Bot 泳道的零重叠确定性布局，并兼顾明暗主题的高级建筑制图质感？\n\n## 协作约定\n请将本次独立深聊严格聚焦于本分叉议题，避免发散污染主线上下文；讨论收敛后，请给出：**拍板结论**、**关键约束清单**与**已排除方案及理由**，便于在智脉中拍板锁死并一键合回主线。",
+      "dispatch": {
+        "mode": "handoff",
+        "messageId": "msg_starter_canvas_02",
+        "chatId": "chat_helium_canvas_02",
+        "chatTitle": "分支深聊：SVG 贝塞尔泳道画布",
+        "dispatchedAt": 1766895840000,
+        "lastSyncedAt": 1766897100000
+      },
+      "workLog": [
+        {
+          "id": "w_canvas_01",
+          "kind": "research",
+          "status": "done",
+          "title": "对比力导向布局与确定性水平泳道的空间稳定性",
+          "detail": "验证力导向布局在增删节点时会破坏空间记忆，确定性上下交替 6 色泳道可保证每次打开坐标完全一致。",
+          "evidence": "6 泳道 / 12 节点压测对比",
+          "actor": "Helium",
+          "timestamp": 1766896080000
+        },
+        {
+          "id": "w_canvas_02",
+          "kind": "code",
+          "status": "done",
+          "title": "实现贪心区间子轨道打包与 SVG 三次贝塞尔曲线锚点",
+          "detail": "同一 Bot 泳道多分支自动下沉/上浮至独立子轨道（水平净距 >= 36px），合入曲线精准对齐菱形 ⤢ 顶点。",
+          "evidence": "editor/layout.ts + editor/canvas.ts",
+          "actor": "Helium",
+          "timestamp": 1766896620000
+        },
+        {
+          "id": "w_canvas_03",
+          "kind": "test",
+          "status": "done",
+          "title": "通过 6 色泳道零重叠回归与明暗主题双端视觉验收",
+          "detail": "全量卡片包围盒两两检测 0 重叠，所有 SVG 文本采用 CJK 宽度感知折行器，确认 0 处 innerHTML。",
+          "evidence": "editor/layout.test.ts · 5/5 passed",
+          "actor": "Helium",
+          "timestamp": 1766897140000
+        },
+        {
+          "id": "w_canvas_04",
+          "kind": "decision",
+          "status": "done",
+          "title": "拍板锁死确定性画布布局方案 #2649a2bb",
+          "detail": "结论已锁死，可随时在「拍板合入」页签一键合回主线脊柱。",
+          "evidence": "seal #2649a2bb",
+          "actor": "架构师",
+          "timestamp": 1766897280000
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "a_canvas_01",
+          "label": "确定性 6 泳道 DAG 布局引擎",
+          "kind": "file",
+          "ref": "editor/layout.ts",
+          "note": "支持区间碰撞子轨道与视口自动居中"
+        },
+        {
+          "id": "a_canvas_02",
+          "label": "纯 SVG DOM 画布与明暗色板",
+          "kind": "file",
+          "ref": "editor/canvas.ts",
+          "note": "建筑点阵背景 + --loft-* 主题同步"
+        },
+        {
+          "id": "a_canvas_03",
+          "label": "6 泳道零重叠压力测试",
+          "kind": "test",
+          "ref": "editor/layout.test.ts",
+          "note": "验证 0 重叠与贝塞尔锚点精确对齐"
+        }
+      ],
+      "replies": [
+        {
+          "id": "r_canvas_01",
+          "author": "架构师",
+          "role": "owner",
+          "content": "同一个 Bot 从同一主线节点连续拆出 2~3 条子分支时，卡片会不会叠在一起？中文标题和长路径在卡片里怎么避免被裁切？",
+          "capturedAt": 1766895900000,
+          "source": "manual"
+        },
+        {
+          "id": "r_canvas_02",
+          "author": "Helium",
+          "role": "bot",
+          "content": "主线居中水平延展，Bot 泳道按上下交替排布能显著降低纵向跨度；同泳道内引入区间碰撞子轨道（greedy interval packing），任意分支密度下都能严格保证卡片与曲线零重叠。文字层使用 `wrapSvgText` 按 CJK 字符宽度精确折行与省略。",
+          "capturedAt": 1766896380000,
+          "source": "bot-cli"
+        },
+        {
+          "id": "r_canvas_03",
+          "author": "架构师",
+          "role": "owner",
+          "content": "浅色模式和深色模式都要保持克制的高级感，切换主题时画布上的泳道色板能实时跟着变吗？",
+          "capturedAt": 1766896740000,
+          "source": "manual"
+        },
+        {
+          "id": "r_canvas_04",
+          "author": "Helium",
+          "role": "bot",
+          "content": "完全实时同步：背景采用随平移缩放联动的建筑制图点阵，所有卡片、徽章与抽屉优先消费 `--loft-*` 变量并监听 `loft.on(\"theme\")` 即时切换 Light/Dark 两套 6 色泳道色板，已做无头浏览器双主题截图核验。",
+          "capturedAt": 1766897040000,
+          "source": "bot-cli"
+        }
+      ],
+      "decision": {
+        "conclusion": "采用水平主线脊柱 + 上下交替 6 色 Bot 泳道的确定性布局算法：同泳道多分支通过区间碰撞检测自动分配子轨道，fork/merge 边使用 SVG 三次贝塞尔曲线并锚定合入菱形 ⤢，主题切换通过 --loft-* 变量与 loft.on(\"theme\") 实时重绘。",
+        "constraints": [
+          "零外部 CDN / 零打包器，纯原生 TypeScript + SVG DOM 安全渲染（禁止不安全 innerHTML）",
+          "所有主线节点与分支卡片包围盒必须严格零重叠，合入节点始终位于来源分支右侧",
+          "明暗双主题均满足高对比度可读性，支持拖拽平移、滚轮缩放与一键适应居中"
+        ],
+        "rejectedOptions": [
+          "力导向物理模拟布局：每次打开位置漂移，破坏建筑制图般的稳定空间记忆",
+          "纯纵向时间轴堆叠：多 Bot 并行深聊时无法直观呈现“横向开分支、收敛合回主线”的 Git 心智模型"
+        ],
+        "lockedBy": "架构师",
+        "lockedAt": 1766897280000,
+        "sealHash": "2649a2bb"
+      },
+      "gateReport": {
+        "version": "0.3",
+        "status": "pass",
+        "oxlintStatus": "pass",
+        "riskLevel": "high",
+        "reviewTrack": "cold_start_blind",
+        "riskReasons": ["Touches isolated frame layout & rendering surface"],
+        "targetPath": ".",
+        "baseRef": "main",
+        "commitSha": "2649a2bb",
+        "changedFilesCount": 4,
+        "durationMs": 268,
+        "checkedAt": 1766897220000,
+        "checks": [
+          {
+            "id": "oxlint",
+            "label": "Oxlint",
+            "status": "pass",
+            "durationMs": 42,
+            "summary": "0 error(s), 0 warning(s)",
+            "violationCount": 0
+          },
+          {
+            "id": "typecheck",
+            "label": "TypeScript",
+            "status": "pass",
+            "durationMs": 185,
+            "summary": "tsc --noEmit passed (0 errors)",
+            "violationCount": 0
+          },
+          {
+            "id": "anti_gaming",
+            "label": "Anti-Gaming",
+            "status": "pass",
+            "durationMs": 6,
+            "summary": "No test skips, weakened assertions, or new suppressions detected",
+            "violationCount": 0
+          },
+          {
+            "id": "comment_noise",
+            "label": "Comment Noise",
+            "status": "pass",
+            "durationMs": 4,
+            "summary": "No leftover debug markers or noisy AI narration",
+            "violationCount": 0
+          },
+          {
+            "id": "path_hygiene",
+            "label": "Path Hygiene",
+            "status": "pass",
+            "durationMs": 2,
+            "summary": "Zero hardcoded home paths, secrets, or forbidden artifacts",
+            "violationCount": 0
+          },
+          {
+            "id": "arch_boundaries",
+            "label": "Arch Boundaries",
+            "status": "pass",
+            "durationMs": 9,
+            "summary": "All isolated frame, offline safety, and pinned-base boundaries intact",
+            "violationCount": 0
+          },
+          {
+            "id": "oxfmt",
+            "label": "Oxfmt",
+            "status": "skip",
+            "durationMs": 1,
+            "summary": "Optional formatter skipped",
+            "violationCount": 0,
+            "skippedReason": "Optional check"
+          }
+        ],
+        "violations": [],
+        "totalViolations": 0
+      },
+      "strikeState": {
+        "count": 0,
+        "phase": "ok",
+        "lastUpdatedAt": 1766897220000,
+        "history": []
+      },
+      "auditBrief": {
+        "generatedAt": 1766897250000,
+        "commitSha": "2649a2bb",
+        "baseRef": "main",
+        "riskLevel": "high",
+        "reviewTrack": "cold_start_blind",
+        "authorBot": "Helium",
+        "authorDispatchId": "msg_starter_canvas_02",
+        "verifierStatus": "pending",
+        "briefMarkdown": "# AUDIT_INDEX · 宽屏 SVG 贝塞尔布局与 6 色 Bot 泳道算法\n\n- **Pinned Commit**: `2649a2bb`\n- **Base Ref**: `main`\n- **Author Bot**: `Helium`\n- **Risk Level**: `high`\n- **Review Track**: `cold_start_blind`\n\n## Changed Files\n\n- `editor/layout.ts`\n- `editor/canvas.ts`\n- `editor/layout.test.ts`\n\n## 0-Token Gate Summary\n\n| Check | Status | Violations | Duration | Summary |\n| --- | --- | ---: | ---: | --- |\n| `oxlint` | `pass` | 0 | 42ms | 0 error(s), 0 warning(s) |\n| `typecheck` | `pass` | 0 | 185ms | tsc --noEmit passed (0 errors) |\n| `arch_boundaries` | `pass` | 0 | 9ms | All isolated frame, offline safety, and pinned-base boundaries intact |\n\n## Mandatory Verification Commands\n\n- `node bin/cognivein-gate.mjs check --repo . --json`\n- `agent-loft plugin validate . --json`\n- `agent-loft plugin test . --json`\n",
+        "mandatoryCommands": [
+          "node bin/cognivein-gate.mjs check --repo . --json",
+          "agent-loft plugin validate . --json",
+          "agent-loft plugin test . --json"
+        ]
+      },
+      "createdAt": 1766895780000,
+      "updatedAt": 1766897340000
+    },
+    {
+      "id": "b_archive_03",
+      "parentMainNodeId": "n_mile_04",
+      "title": "归档 Vault 结构与 Markdown 决策报告规范",
+      "question": "沙盘完结归档后，Markdown 决策报告应沉淀哪些核心字段与统计指标，才能兼顾轻量可读与「基于归档再开新沙盘」的复用能力？",
+      "assigneeBot": "Carbon",
+      "laneColor": "amber",
+      "status": "discussing",
+      "contextBrief": "# 【智脉分叉任务】归档 Vault 结构与 Markdown 决策报告规范\n\n## 主线目标（Main Goal）\n- **脉络主题**：智脉 CogniVein 多 Bot 协作引擎架构设计\n- **核心目标**：在不污染主线上下文的前提下，建立像 Git 分支一样清晰的人机协作闭环：主线沉淀大方案与里程碑，横向分叉派给专长 Bot 带前情提要独立深聊，拍板锁死后一键合回主线并归档沉淀。\n\n## 前情提要（Mainline Timeline up to Fork Point）\n1. **[主线目标] 主线目标：构建零噪声 Git 式人机协作沙盘**：将 15 轮细节探讨从主聊天窗口剥离到横向分支，让主线仅保留顶层目标、关键里程碑与压缩后的拍板结论。\n2. **[里程碑] 里程碑一：冻结文档 Schema 与 Worker RPC 协议**：确立 .cognivein.json 单一数据契约与标准化 RPC 接口，实现编辑器、侧边栏面板与后台 Worker 解耦协作。\n3. **[合入节点] ⤢ 合入：ID 级 3-Way 并发合并与防回环协议**：已由 Sol6.2 深聊拍板并合回主线（印章 #46780030）：按实体 ID 执行 3-Way 合并，replies/workLog/artifacts 取并集，decision 优先保留锁定状态，彻底杜绝并发写冲突与回环。\n4. **[里程碑] 里程碑二：可视化分支执行实录与归档 Vault 验收**：完成分支执行清单、产出物证据链、完整多轮对话抽屉及 Markdown 决策报告归档规范，进入全链路集成验收阶段。\n\n## 已拍板锁定的前置结论（Locked Decisions）\n- **3-Way 并发合并与防回环同步协议**（Sol6.2 · #46780030）：采用按实体 ID 键控的 3-Way 文档合并策略：主线节点与分支节点按 id 增量合并，冲突时按 updatedAt 裁决，replies 按 reply.id 取并集，decision 优先保留已锁死印章，并通过 session.onReplace 区分外部写入以杜绝写回回环。\n- **宽屏 SVG 贝塞尔布局与 6 色 Bot 泳道算法**（Helium · #2649a2bb）：采用水平主线脊柱 + 上下交替 6 色 Bot 泳道的确定性布局算法：同泳道多分支通过区间碰撞检测自动分配子轨道，fork/merge 边使用 SVG 三次贝塞尔曲线并锚定合入菱形 ⤢，主题切换通过 --loft-* 变量与 loft.on(\"theme\") 实时重绘。\n\n## 本分叉需深聊的具体问题（Branch Question）\n沙盘完结归档后，Markdown 决策报告应沉淀哪些核心字段与统计指标，才能兼顾轻量可读与「基于归档再开新沙盘」的复用能力？\n\n## 协作约定\n请将本次独立深聊严格聚焦于本分叉议题，避免发散污染主线上下文；讨论收敛后，请给出：**拍板结论**、**关键约束清单**与**已排除方案及理由**，便于在智脉中拍板锁死并一键合回主线。",
+      "dispatch": {
+        "mode": "question",
+        "messageId": "msg_starter_archive_03",
+        "chatId": "chat_carbon_archive_03",
+        "chatTitle": "分支深聊：归档 Vault 与报告模板",
+        "dispatchedAt": 1766897520000,
+        "lastSyncedAt": 1766899020000
+      },
+      "workLog": [
+        {
+          "id": "w_archive_01",
+          "kind": "research",
+          "status": "done",
+          "title": "盘点归档库多维检索模型（关键词 / 标签 / Bot / 印章）",
+          "detail": "确认纯函数检索管线支持多词 AND 匹配标题、结论、工作清单、产出物路径与 8 位印章哈希。",
+          "evidence": "panel/state.ts · searchArchivedSandboxes",
+          "actor": "Carbon",
+          "timestamp": 1766897760000
+        },
+        {
+          "id": "w_archive_02",
+          "kind": "code",
+          "status": "done",
+          "title": "升级 Markdown 归档导出模板（附执行清单与产出证据）",
+          "detail": "每条分支输出紧凑的「执行工作清单 & 产出物」小节，既能一目了然看到干了什么，又不把原始聊天噪声塞进主报告。",
+          "evidence": "src/graph.ts · exportMarkdown",
+          "actor": "Carbon",
+          "timestamp": 1766898240000
+        },
+        {
+          "id": "w_archive_03",
+          "kind": "note",
+          "status": "in_progress",
+          "title": "确认「从归档 Fork 新沙盘」最小上下文继承规范",
+          "detail": "正在核对派生新脉络时剥离旧 chatId / filePath、保留历史已拍板约束的边界用例。",
+          "evidence": "待本轮确认后拍板锁死",
+          "actor": "Carbon",
+          "timestamp": 1766899020000
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "a_archive_01",
+          "label": "归档库全文检索与降噪统计",
+          "kind": "file",
+          "ref": "panel/state.ts",
+          "note": "支持主线降噪率与合入率实时统计"
+        },
+        {
+          "id": "a_archive_02",
+          "label": "归档只读回看与导出视图",
+          "kind": "file",
+          "ref": "panel/views.ts",
+          "note": "对接 files.saveAs 本地另存 Markdown"
+        },
+        {
+          "id": "a_archive_03",
+          "label": "归档全链路契约文档",
+          "kind": "doc",
+          "ref": "docs/USER_GUIDE.md",
+          "note": "中英双语归档与派生操作指南"
+        }
+      ],
+      "replies": [
+        {
+          "id": "r_archive_01",
+          "author": "架构师",
+          "role": "owner",
+          "content": "归档报告如果把 20 轮对话全贴进去会很臃肿，但如果只有一句总结，回头复盘时又看不到当时做了哪些实验和测试，怎么拿捏信息密度？",
+          "capturedAt": 1766897580000,
+          "source": "manual"
+        },
+        {
+          "id": "r_archive_02",
+          "author": "Carbon",
+          "role": "bot",
+          "content": "建议归档报告采用三段分层结构：\n1. 顶部元数据与 5 项降噪统计（主线/分支/合入/锁死/沉淀回复数）；\n2. 主线脉络摘要；\n3. 每条分支附上紧凑的「执行工作清单 & 产出物」+ 8 位印章决策卡，原始多轮深聊留在 `.cognivein.json` 供随时点开。",
+          "capturedAt": 1766898120000,
+          "source": "bot-cli"
+        },
+        {
+          "id": "r_archive_03",
+          "author": "架构师",
+          "role": "owner",
+          "content": "如果下个月基于这份归档点击「派生新脉络」，会不会误把新消息发回旧的已关闭 Bot 聊天里？",
+          "capturedAt": 1766898780000,
+          "source": "manual"
+        },
+        {
+          "id": "r_archive_04",
+          "author": "Carbon",
+          "role": "bot",
+          "content": "不会：`forkFromArchive` 会深度拷贝历史主线和锁死印章作为新脉络的起点知识，但会彻底清空所有 `dispatch`（chatId/messageId）、旧 `filePath` 和 `mainTarget.chatId`。确认这个边界后我就可以整理最终约束供您拍板。",
+          "capturedAt": 1766899020000,
+          "source": "bot-cli"
+        }
+      ],
+      "gateReport": {
+        "version": "0.3",
+        "status": "pass",
+        "oxlintStatus": "pass",
+        "riskLevel": "low",
+        "reviewTrack": "oracle_direct",
+        "riskReasons": [],
+        "targetPath": ".",
+        "baseRef": "main",
+        "commitSha": "9c10d4e2",
+        "changedFilesCount": 2,
+        "durationMs": 215,
+        "checkedAt": 1766899050000,
+        "checks": [
+          {
+            "id": "oxlint",
+            "label": "Oxlint",
+            "status": "pass",
+            "durationMs": 42,
+            "summary": "0 error(s), 0 warning(s)",
+            "violationCount": 0
+          },
+          {
+            "id": "typecheck",
+            "label": "TypeScript",
+            "status": "pass",
+            "durationMs": 185,
+            "summary": "tsc --noEmit passed (0 errors)",
+            "violationCount": 0
+          },
+          {
+            "id": "anti_gaming",
+            "label": "Anti-Gaming",
+            "status": "pass",
+            "durationMs": 6,
+            "summary": "No test skips, weakened assertions, or new suppressions detected",
+            "violationCount": 0
+          },
+          {
+            "id": "comment_noise",
+            "label": "Comment Noise",
+            "status": "pass",
+            "durationMs": 4,
+            "summary": "No leftover debug markers or noisy AI narration",
+            "violationCount": 0
+          },
+          {
+            "id": "path_hygiene",
+            "label": "Path Hygiene",
+            "status": "pass",
+            "durationMs": 2,
+            "summary": "Zero hardcoded home paths, secrets, or forbidden artifacts",
+            "violationCount": 0
+          },
+          {
+            "id": "arch_boundaries",
+            "label": "Arch Boundaries",
+            "status": "pass",
+            "durationMs": 9,
+            "summary": "All isolated frame, offline safety, and pinned-base boundaries intact",
+            "violationCount": 0
+          },
+          {
+            "id": "oxfmt",
+            "label": "Oxfmt",
+            "status": "skip",
+            "durationMs": 1,
+            "summary": "Optional formatter skipped",
+            "violationCount": 0,
+            "skippedReason": "Optional check"
+          }
+        ],
+        "violations": [],
+        "totalViolations": 0
+      },
+      "strikeState": {
+        "count": 0,
+        "phase": "ok",
+        "lastUpdatedAt": 1766899050000,
+        "history": []
+      },
+      "createdAt": 1766897490000,
+      "updatedAt": 1766899080000
+    }
+  ],
+  "createdAt": 1766892000000,
+  "updatedAt": 1766899200000
+}

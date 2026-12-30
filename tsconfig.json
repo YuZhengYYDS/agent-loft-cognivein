@@ -1,0 +1,4 @@
+{
+  "extends": "./.agent-loft/types/tsconfig.json",
+  "include": ["src", "editor", "panel", "tests"]
+}

@@ -1,0 +1,140 @@
+{
+  "manifestVersion": 2,
+  "id": "cognivein",
+  "name": "智脉 · CogniVein",
+  "version": "0.4.0",
+  "description": "像 Git 开分支一样的可视化人机协作沙盘：主线留大方案，横向分叉派给不同 Bot 带前情提要并行深聊，拍板锁死后一键合回主线并归档沉淀。",
+  "author": { "name": "Agent Loft Office" },
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "智脉 CogniVein 可视化人机协作分叉沙盘与归档面板"
+  },
+  "engines": { "agent-loft": ">=1.4.300" },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/main.ts",
+  "capabilities": [
+    { "kind": "storage:own" },
+    { "kind": "settings:own" },
+    { "kind": "workspace:read" },
+    { "kind": "workspace:write" },
+    { "kind": "agent:read" },
+    { "kind": "notifications:show" }
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "sandbox",
+        "title": "智脉 CogniVein",
+        "icon": "branch",
+        "entry": "panel/main.ts",
+        "ui": "html",
+        "whenHidden": "keep"
+      }
+    ],
+    "customEditors": [
+      {
+        "id": "canvas",
+        "title": "智脉沙盘",
+        "icon": "assets/icon.png",
+        "extensions": [".cognivein.json"],
+        "entry": "editor/main.ts",
+        "priority": "default",
+        "contentKind": "text",
+        "frame": "isolated"
+      }
+    ],
+    "newFiles": [
+      {
+        "id": "new-sandbox",
+        "title": "新建智脉沙盘 (.cognivein.json)",
+        "extension": ".cognivein.json",
+        "template": "templates/starter.cognivein.json",
+        "icon": "assets/icon.png"
+      }
+    ],
+    "commands": [
+      { "id": "cognivein.openCanvas", "title": "智脉：打开宽屏可视化沙盘", "when": "global" },
+      { "id": "cognivein.newSandbox", "title": "智脉：新建人机协作脉络", "when": "global" },
+      {
+        "id": "cognivein.archiveActive",
+        "title": "智脉：归档当前脉络并导出决策报告",
+        "when": "global"
+      },
+      {
+        "id": "cognivein.runGate",
+        "title": "智脉：运行 0-Token 质检门禁（Oxlint + 防作弊）",
+        "when": "global"
+      },
+      {
+        "id": "cognivein.generateAuditBrief",
+        "title": "智脉：生成冷启动盲审简报（Audit Index）",
+        "when": "global"
+      }
+    ],
+    "keybindings": [
+      { "command": "cognivein.openCanvas", "key": "Mod+Shift+V", "when": "global" },
+      { "command": "cognivein.runGate", "key": "Mod+Shift+G", "when": "global" }
+    ],
+    "statusBarItems": [
+      {
+        "id": "status",
+        "text": "智脉",
+        "icon": "branch",
+        "tone": "accent",
+        "alignment": "right",
+        "tooltip": "智脉（CogniVein）可视化人机协作沙盘",
+        "command": "cognivein.openCanvas"
+      }
+    ],
+    "events": [{ "on": "agent.status.changed" }, { "on": "workspace.changed" }],
+    "settings": [
+      {
+        "key": "defaultMainBot",
+        "title": "默认主线总指挥 Bot",
+        "description": "合回主线结论时默认推送的目标 Bot 名称。",
+        "type": "string",
+        "default": "neon4"
+      },
+      {
+        "key": "archiveDir",
+        "title": "Markdown 归档目录",
+        "description": "归档脉络时导出本地 Markdown 决策报告的目录路径。",
+        "type": "string",
+        "default": "~/agent-loft/archives/cognivein"
+      },
+      {
+        "key": "autoWriteArchiveFile",
+        "title": "归档时自动写入本地 Markdown 报告",
+        "description": "开启后，归档脉络时会自动在归档目录生成一份可检索的 Markdown 文件。",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "defaultDispatchMode",
+        "title": "分支派发默认模式",
+        "description": "派发横向分支给 Bot 时使用移交独立聊天（handoff）或带回复问询（question）。",
+        "type": "string",
+        "enum": ["handoff", "question"],
+        "enumLabels": ["移交独立深聊 (handoff)", "问询回传 (question)"],
+        "default": "handoff"
+      },
+      {
+        "key": "oxlintPath",
+        "title": "自定义 Oxlint 路径",
+        "description": "可选：指定自定义 oxlint 可执行文件路径；留空则自动探测本地与共享依赖。",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "gateStrictTools",
+        "title": "门禁必选检查工具",
+        "description": "可选：逗号分隔的必选工具列表（如 oxlint 或 oxlint,typecheck）；缺失时门禁将直接判定失败。",
+        "type": "string",
+        "default": ""
+      }
+    ]
+  }
+}
